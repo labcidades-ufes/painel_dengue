@@ -24,12 +24,10 @@ O app não tem senha nem rota para o MinIO. A cada execução da DAG, o
 4. **Caddyfile**: aplicar `Caddyfile.trecho`.
 5. **Segredos da DAG** em `dags/painel_dengue/.segredos/` (fora do git):
    - `sftp_key` = conteúdo de `ssh-keys/painel_dengue`
-   - e conferir o host do servidor SFTP: `sftp-painel-conecta-turismo`.
-6. **Variáveis do Airflow/.env do datalake**:
-   - `PAINEL_DENGUE_SFTP_HOST=sftp-painel-conecta-turismo`
-   - `PAINEL_DENGUE_SEGREDOS_HOST_DIR=<caminho absoluto, no host Docker, de dags/painel_dengue/.segredos>`
+   - a chave entra na imagem de exportação no build (como em `painel_conecta_turismo`); depois de colocá-la, reconstrua `painel_dengue-exportacao`.
+6. **Servidor SFTP**: o padrão é `sftp-painel-conecta-turismo`, o mesmo da DAG `painel_conecta_turismo`. Para outro servidor, defina `PAINEL_DENGUE_SFTP_HOST`, `PAINEL_DENGUE_SFTP_PORT` e `PAINEL_DENGUE_SFTP_USER` no `.env` do datalake.
 7. Subir: `docker compose up -d --build painel-dengue sftp caddy`.
 8. Rodar a DAG `painel_dengue` e abrir `https://<domínio>/dengue/`.
 
-Sem `PAINEL_DENGUE_SFTP_HOST` a exportação só grava no MinIO e ignora o envio.
+Sem a chave em `.segredos/sftp_key`, o envio falha e a exportação termina com erro (o `.RData` já estará no MinIO).
 Enquanto nenhum arquivo chegar, o app usa a cópia de reserva `dados_painel_bkp.RData`.

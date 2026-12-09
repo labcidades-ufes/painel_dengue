@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
-from docker.types import Mount
 import os
 
 default_args = {
@@ -15,23 +14,18 @@ default_args = {
 docker_network = os.getenv('DOCKER_NETWORK')
 
 
-# Envio do .RData ao servidor do painel (SFTP). A pasta .segredos/ guarda a chave
-# privada (sftp_key) e fica fora do git. O caminho precisa ser o do HOST Docker,
-# porque o DockerOperator monta a pasta pelo socket do Docker.
-segredos_host = os.getenv('PAINEL_DENGUE_SEGREDOS_HOST_DIR')
+# Envio do .RData ao servidor do painel por SFTP, como em painel_conecta_turismo:
+# o servidor e o do painel na mesma maquina, alcancado pelo nome do container na
+# rede Docker do Airflow. A chave fica em .segredos/ (fora do git) e entra na
+# imagem de exportacao no build.
 sftp_env = {
-    'SFTP_HOST': os.getenv('PAINEL_DENGUE_SFTP_HOST', ''),
+    'SFTP_HOST': os.getenv('PAINEL_DENGUE_SFTP_HOST', 'sftp-painel-conecta-turismo'),
     'SFTP_PORT': os.getenv('PAINEL_DENGUE_SFTP_PORT', '22'),
     'SFTP_USER': os.getenv('PAINEL_DENGUE_SFTP_USER', 'painel_dengue'),
-    'SFTP_KEY_PATH': '/app/.segredos/sftp_key',
 }
-segredos_mounts = (
-    [Mount(source=segredos_host, target='/app/.segredos', type='bind', read_only=True)]
-    if segredos_host else []
-)
 
 
-def etapa(task_id, etapa_nome, horas=1, environment=None, mounts=None):
+def etapa(task_id, etapa_nome, horas=1, environment=None):
     return DockerOperator(
         task_id=task_id,
         image=f'painel_dengue-{etapa_nome}:latest',
@@ -42,7 +36,6 @@ def etapa(task_id, etapa_nome, horas=1, environment=None, mounts=None):
         mount_tmp_dir=False,
         execution_timeout=timedelta(hours=horas),
         environment=environment or {},
-        mounts=mounts or [],
     )
 
 
@@ -60,6 +53,6 @@ with DAG(
     # semanal) e o sensor compara datas logicas iguais. O painel le sempre a
     # copia plana mais recente de cada Gold; dispare-o depois das duas bases.
     processamento = etapa('processamento', 'processamento')
-    exportacao = etapa('exportacao', 'exportacao', environment=sftp_env, mounts=segredos_mounts)
+    exportacao = etapa('exportacao', 'exportacao', environment=sftp_env)
 
     processamento >> exportacao

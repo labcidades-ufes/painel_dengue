@@ -11,7 +11,7 @@
 # Se SFTP_HOST estiver definido, envia tambem o .RData ao servidor do painel
 # (pasta upload/ do usuario SFTP). O app Shiny le essa pasta em somente leitura
 # e mantem a versao anterior se um arquivo chegar incompleto.
-#   SFTP_HOST, SFTP_PORT (22), SFTP_USER, SFTP_KEY_PATH (/app/.segredos/sftp_key)
+#   SFTP_HOST, SFTP_PORT (22), SFTP_USER, SFTP_KEY_PATH (/segredos/sftp_key)
 
 source("utils.R")
 
@@ -45,7 +45,7 @@ enviar_sftp <- function(arquivo_local) {
     host = host,
     port = as.integer(Sys.getenv("SFTP_PORT", "22")),
     username = Sys.getenv("SFTP_USER", "painel_dengue"),
-    key_file = Sys.getenv("SFTP_KEY_PATH", "/app/.segredos/sftp_key"),
+    key_file = Sys.getenv("SFTP_KEY_PATH", "/segredos/sftp_key"),
     key_passphrase = ""
   )
   if (!isTRUE(ok)) stop("Falha ao enviar o arquivo ao servidor do painel por SFTP.")
