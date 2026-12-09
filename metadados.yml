@@ -1,0 +1,11 @@
+dominio: painel_dengue
+descricao: Cruza as Golds de buscas (base_dengue_trends) e de casos (base_dengue_casos) e gera o arquivo do painel de dengue.
+etapas: [processamento, exportacao]
+entradas:
+  - gold/base_dengue_trends/trends_serie_historica_*.parquet
+  - gold/base_dengue_trends/trends_serie_municipal_*.parquet
+  - gold/base_dengue_casos/casos_semanal_*.parquet
+saidas:
+  - gold/painel_dengue/
+  - dataviz/painel_dengue/
+metodologia: buscas_casos_semanal_v1
