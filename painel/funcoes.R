@@ -45,11 +45,24 @@ validar_dados <- function(env) {
 
 # Trechos internos sem dado: do ultimo valor observado ate o proximo valor
 # observado. Nao inclui o inicio nem o fim da serie, e nada e preenchido.
-lacunas <- function(data, y) {
+# Com `limites` (inicio e fim do periodo exibido), tambem marca o trecho sem dado
+# antes da primeira e depois da ultima observacao, para a linha nao "parar" no branco.
+lacunas <- function(data, y, limites = NULL) {
+  vazio <- data.frame(inicio = as.Date(character()), fim = as.Date(character()))
   obs <- which(!is.na(y))
-  if (length(obs) < 2L) return(data.frame(inicio = as.Date(character()), fim = as.Date(character())))
+  if (!length(obs)) {
+    if (is.null(limites) || !length(data)) return(vazio)
+    return(data.frame(inicio = as.Date(limites[1]), fim = as.Date(limites[2])))
+  }
   saltos <- which(diff(obs) > 1L)
-  data.frame(inicio = data[obs[saltos]], fim = data[obs[saltos + 1L]])
+  out <- data.frame(inicio = data[obs[saltos]], fim = data[obs[saltos + 1L]])
+  if (!is.null(limites)) {
+    ini <- as.Date(limites[1]); fim <- as.Date(limites[2])
+    pre <- if (data[obs[1]] > ini) data.frame(inicio = ini, fim = data[obs[1]]) else vazio
+    pos <- if (data[obs[length(obs)]] < fim) data.frame(inicio = data[obs[length(obs)]], fim = fim) else vazio
+    out <- rbind(pre, out, pos)
+  }
+  out
 }
 
 rotulo_situacao <- function(x) {

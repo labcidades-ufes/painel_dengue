@@ -157,8 +157,9 @@ server <- function(input, output, session) {
     # Faixas cinzas marcam os trechos sem dado da fonte; nada e interpolado.
     faixa <- function(inicio, fim) list(type = "rect", xref = "x", yref = "paper", layer = "below",
       x0 = inicio, x1 = fim, y0 = 0, y1 = 1, fillcolor = "rgba(120,130,125,0.18)", line = list(width = 0))
-    lc <- lacunas(d$data_inicio_se, d$casos)
-    lb <- lacunas(x_b, d$buscas)
+    lim <- range(d$data_inicio_se)
+    lc <- lacunas(d$data_inicio_se, d$casos, lim)
+    lb <- lacunas(x_b, d$buscas, lim)
     formas <- c(lapply(seq_len(nrow(lc)), function(i) faixa(lc$inicio[i], lc$fim[i])),
                 lapply(seq_len(nrow(lb)), function(i) faixa(lb$inicio[i], lb$fim[i])))
 
@@ -198,7 +199,8 @@ server <- function(input, output, session) {
   output$nota_lacunas <- renderUI({
     d <- serie()
     if (!nrow(d)) return(NULL)
-    if (!nrow(lacunas(d$data_inicio_se, d$casos)) && !nrow(lacunas(d$data_inicio_se, d$buscas))) return(NULL)
+    lim <- range(d$data_inicio_se)
+    if (!nrow(lacunas(d$data_inicio_se, d$casos, lim)) && !nrow(lacunas(d$data_inicio_se, d$buscas, lim))) return(NULL)
     p(class = "text-muted", style = "font-size:12px",
       "Em \"% do pico\", cada curva é dividida pelo próprio máximo no período: compara o formato e o momento das ondas, não o tamanho. Passe o mouse para ver os valores reais. ",
       "Faixas cinzas: semanas sem dado da fonte (nas buscas municipais, inclui semanas em que o Google não listou nenhum município). A Gold de casos deixa a queda de mais de 90% que dura semanas ",
