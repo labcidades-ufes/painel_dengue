@@ -155,13 +155,14 @@ server <- function(input, output, session) {
     normalizado <- !identical(input$escala, "real")
 
     # Faixas cinzas marcam os trechos sem dado da fonte; nada e interpolado.
-    faixa <- function(inicio, fim) list(type = "rect", xref = "x", yref = "paper", layer = "below",
-      x0 = inicio, x1 = fim, y0 = 0, y1 = 1, fillcolor = "rgba(120,130,125,0.18)", line = list(width = 0))
+    faixa <- function(inicio, fim, cor) list(type = "rect", xref = "x", yref = "paper", layer = "below",
+      x0 = inicio, x1 = fim, y0 = 0, y1 = 1, fillcolor = cor, line = list(width = 0))
     lim <- range(d$data_inicio_se)
     lc <- lacunas(d$data_inicio_se, d$casos, lim)
     lb <- lacunas(x_b, d$buscas, lim)
-    formas <- c(lapply(seq_len(nrow(lc)), function(i) faixa(lc$inicio[i], lc$fim[i])),
-                lapply(seq_len(nrow(lb)), function(i) faixa(lb$inicio[i], lb$fim[i])))
+    # Cinza: sem casos. Lilas: sem buscas.
+    formas <- c(lapply(seq_len(nrow(lc)), function(i) faixa(lc$inicio[i], lc$fim[i], "rgba(120,130,125,0.22)")),
+                lapply(seq_len(nrow(lb)), function(i) faixa(lb$inicio[i], lb$fim[i], "rgba(133,94,202,0.14)")))
 
     if (normalizado) {
       y_casos <- normalizar_pico(casos)
@@ -203,7 +204,7 @@ server <- function(input, output, session) {
     if (!nrow(lacunas(d$data_inicio_se, d$casos, lim)) && !nrow(lacunas(d$data_inicio_se, d$buscas, lim))) return(NULL)
     p(class = "text-muted", style = "font-size:12px",
       "Em \"% do pico\", cada curva é dividida pelo próprio máximo no período: compara o formato e o momento das ondas, não o tamanho. Passe o mouse para ver os valores reais. ",
-      "Faixas cinzas: semanas sem dado da fonte (nas buscas municipais, inclui semanas em que o Google não listou nenhum município). A Gold de casos deixa a queda de mais de 90% que dura semanas ",
+      "Faixas lilás: semanas sem buscas (nas buscas municipais, inclui semanas em que o Google não listou nenhum município). Faixas cinzas: semanas sem casos. A Gold de casos deixa a queda de mais de 90% que dura semanas ",
       "e volta como ausente, em vez de mostrar zero, e nada é interpolado nas buscas nem nos casos.")
   })
 
