@@ -1,0 +1,5 @@
+# HTTPS automatico para o dominio definido em PAINEL_DENGUE_DOMINIO (.env).
+{$PAINEL_DENGUE_DOMINIO} {
+	encode gzip
+	reverse_proxy painel-dengue:3838
+}

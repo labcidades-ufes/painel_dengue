@@ -1,0 +1,37 @@
+# Implantacao propria do painel de dengue: nao depende de nenhum outro repositorio.
+# Publico, sem login e sem credenciais. Uso (nesta pasta):
+#   cp .env.example .env   # ajustar o dominio
+#   docker compose up -d --build
+
+services:
+  painel-dengue:
+    build: ..
+    image: painel-dengue:latest
+    container_name: painel-dengue
+    volumes:
+      # Volume que a exportacao da DAG painel_dengue preenche; o app so le.
+      - painel_dengue_dados:/dados:ro
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    container_name: painel-dengue-caddy
+    depends_on:
+      - painel-dengue
+    ports:
+      - "${CADDY_HTTP_PORT:-80}:80"
+      - "${CADDY_HTTPS_PORT:-443}:443"
+    environment:
+      PAINEL_DENGUE_DOMINIO: ${PAINEL_DENGUE_DOMINIO:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  # Nome fixo: a DAG monta o mesmo volume pelo nome (PAINEL_DENGUE_VOLUME).
+  painel_dengue_dados:
+    name: painel_dengue_dados
+  caddy_dados:
+  caddy_config:

@@ -1,4 +1,4 @@
-# Painel de dengue (painel_dengue/painel), publicado em /dengue/ pelo Caddy.
+# Painel de dengue (painel_dengue/painel), servido pelo Caddy de implantacao/.
 # Mesma versao do R e mesmo snapshot do CRAN do painel ICETUR.
 ARG R_VERSION=4.6.1
 FROM rocker/r-ver:${R_VERSION}
