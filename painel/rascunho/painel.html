@@ -120,7 +120,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
 
   <details>
     <summary>Como carregar os dados reais</summary>
-    <p class="note">Esta página abre com dados sintéticos de demonstração. Para ver os dados do datalake, gere o arquivo com o script de exportação (lê a Gold de casos no MinIO) e carregue-o no botão acima.</p>
+    <p class="note">Esta página abre com dados sintéticos de demonstração. Os dados reais do datalake aparecem no app Shiny (app.R).</p>
     <pre>system("docker run --rm --env-file minio.env --network datalake_f7af46_airflow -v \"C:/Users/conta/Documents/datalake/dags/base_dengue_trends/exportacao:/saida\" base_dengue_trends-processamento:latest Rscript /saida/exportar_painel.R")</pre>
   </details>
 </div>

@@ -28,7 +28,7 @@ Seleção de município, período por slider, deslocamento das buscas em semanas
 
 ## Rascunho em HTML
 
-`rascunho/painel.html` é a versão estática usada para comparar o visual. Abra no navegador e carregue `rascunho/painel_dados.json` pelo botão do próprio rascunho.
+`rascunho/painel.html` é a versão estática usada para comparar o visual. Abra no navegador: ela traz dados sintéticos de demonstração e não depende de nenhum arquivo. Os dados reais aparecem só no app Shiny.
 
 ## Testes
 
