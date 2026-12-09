@@ -1,5 +1,11 @@
 dominio: painel_dengue
 descricao: Cruza as Golds de buscas (base_dengue_trends) e de casos (base_dengue_casos) e gera o arquivo do painel de dengue.
+curador:
+  nome: Maycon Ricardo Carneiro Brendler
+  contato: maycon.brendler@edu.ufes.br
+  designado_em: '2026-09-23'
+  status: curador responsável pela base; contato e data da designação informados por ele em 09/12/2026;
+    confirmação formal do gestor do datalake pendente.
 etapas: [processamento, exportacao]
 entradas:
   - gold/base_dengue_trends/trends_serie_historica_*.parquet
