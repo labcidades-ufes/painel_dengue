@@ -253,7 +253,8 @@ server <- function(input, output, session) {
     meta <- dados$meta
     if (is.null(meta)) return(NULL)
     p(class = "rodape-painel",
-      paste0("Atualizado em ", meta$gerado_em[1], ". Método: ", meta$metodologia[1], "."))
+      paste0("Atualizado em ", meta$gerado_em[1], ". Método: ", meta$metodologia[1], ". ",
+             "Fontes: Google Trends (www.google.com/trends); InfoDengue (Fiocruz e FGV EMAp); Ministério da Saúde, Sinan."))
   })
 }
 
