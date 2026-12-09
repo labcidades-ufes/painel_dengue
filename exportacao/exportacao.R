@@ -8,6 +8,10 @@
 # Saidas em dataviz/painel_dengue/:
 #   dataviz_painel_dengue.RData   objetos: painel, associacao, qualidade, ciclos, metadados_painel
 #   csv/painel_dengue_<tabela>.csv
+# Se SFTP_HOST estiver definido, envia tambem o .RData ao servidor do painel
+# (pasta upload/ do usuario SFTP). O app Shiny le essa pasta em somente leitura
+# e mantem a versao anterior se um arquivo chegar incompleto.
+#   SFTP_HOST, SFTP_PORT (22), SFTP_USER, SFTP_KEY_PATH (/app/.segredos/sftp_key)
 
 source("utils.R")
 
@@ -27,6 +31,26 @@ enviar <- function(arquivo_local, destino) {
     stop(sprintf("Falha ao enviar %s para o MinIO.", destino))
   }
   cat("[EXPORTACAO] Salvo:", destino, "\n")
+}
+
+enviar_sftp <- function(arquivo_local) {
+  host <- Sys.getenv("SFTP_HOST", "")
+  if (!nzchar(host)) {
+    cat("[EXPORTACAO] SFTP_HOST nao definido: envio ao painel ignorado\n")
+    return(invisible(FALSE))
+  }
+  ok <- upload_file_to_sftp(
+    local_file = arquivo_local,
+    remote_path = "upload/dataviz_painel_dengue.RData",
+    host = host,
+    port = as.integer(Sys.getenv("SFTP_PORT", "22")),
+    username = Sys.getenv("SFTP_USER", "painel_dengue"),
+    key_file = Sys.getenv("SFTP_KEY_PATH", "/app/.segredos/sftp_key"),
+    key_passphrase = ""
+  )
+  if (!isTRUE(ok)) stop("Falha ao enviar o arquivo ao servidor do painel por SFTP.")
+  cat("[EXPORTACAO] Enviado por SFTP:", host, "\n")
+  invisible(TRUE)
 }
 
 exportacao <- function() {
@@ -53,6 +77,7 @@ exportacao <- function() {
   on.exit(unlink(local), add = TRUE)
   save(painel, associacao, qualidade, ciclos, metadados_painel, file = local)
   enviar(local, sprintf("dataviz/%s/dataviz_painel_dengue.RData", DOMINIO))
+  enviar_sftp(local)
 
   for (nome in names(t)) {
     csv <- file.path(tempdir(), sprintf("painel_dengue_%s.csv", nome))

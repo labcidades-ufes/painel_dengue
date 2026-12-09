@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dengue e buscas no Google</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: cabecalho, barra de controles, quatro indicadores, grafico largo, tabela de ciclos. */
+:root{
+  --bg:#f7f6f3; --card:#ffffff; --fg:#1d2321; --mut:#66706b; --line:#dfe3df;
+  --casos:#b4470f; --busca:#1f5fbf; --ok:#17785c; --warn:#a16207;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --disp:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111514; --card:#181d1b; --fg:#ebefec; --mut:#97a29c; --line:#2a322f;
+  --casos:#f2994a; --busca:#6aa4ff; --ok:#4cc9a0; --warn:#e9b949; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111514; --card:#181d1b; --fg:#ebefec; --mut:#97a29c; --line:#2a322f;
+  --casos:#f2994a; --busca:#6aa4ff; --ok:#4cc9a0; --warn:#e9b949; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--font);
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+h1{font:600 24px/1.2 var(--disp);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mut);margin:2px 0 0;max-width:62ch}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.demo{color:var(--warn);border-color:var(--warn)}
+.tag.real{color:var(--ok);border-color:var(--ok)}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px 16px;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);min-width:0}
+select,input[type=date],button,.file{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+button,.file{cursor:pointer}
+button:hover,.file:hover{border-color:var(--mut)}
+button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within{outline:2px solid var(--busca);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{padding:6px 10px;font-size:13px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file{position:relative;text-align:center}
+input[type=range]{width:100%;accent-color:var(--busca)}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:13px;padding-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.kpi b{display:block;font:600 22px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:12px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 12px 6px;position:relative}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:0 4px 6px}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:11px var(--font);fill:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);min-width:150px;z-index:2}
+.tip b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:640px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-weight:500;color:var(--mut);font-size:12px}
+tr:last-child td{border-bottom:0}
+tr.cur td{background:color-mix(in srgb,var(--busca) 10%,transparent)}
+td.pos{color:var(--ok)} td.neg{color:var(--warn)}
+h2{font:600 15px var(--disp);margin:4px 0 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:500}
+code,pre{font:12px ui-monospace,Menlo,Consolas,monospace}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.note{color:var(--mut);font-size:12px;max-width:90ch}
+</style>
+
+</head><body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Dengue e buscas no Google</h1>
+      <p class="sub">Espírito Santo, por semana epidemiológica. Compare a curva de buscas com a de casos, escolha o município e o período e veja quantas semanas as buscas anteciparam cada fase do ciclo.</p>
+    </div>
+    <span id="origem" class="tag demo">Dados de demonstração</span>
+  </header>
+
+  <section class="bar" aria-label="Controles">
+    <label>Município
+      <select id="mun"></select>
+    </label>
+    <label>De <input type="date" id="de"></label>
+    <label>Até <input type="date" id="ate"></label>
+    <label>Atalhos
+      <span class="row"><button id="b-tudo">Tudo</button><button id="b-5">5 anos</button><button id="b-2">2 anos</button></span>
+    </label>
+    <label>Ciclo epidêmico
+      <select id="ciclo"><option value="">—</option></select>
+    </label>
+    <label>Deslocar buscas: <b id="shv">0 semanas</b>
+      <input type="range" id="sh" min="-4" max="8" step="1" value="0">
+    </label>
+    <span class="row"><button id="b-best">Usar melhor defasagem</button><button id="b-zero">Zerar</button></span>
+    <label class="chk"><input type="checkbox" id="suav" checked> Suavizar (média de 3 semanas)</label>
+    <label class="file">Carregar painel_dados.json<input type="file" id="arq" accept=".json,.js,application/json"></label>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="chart" id="chart">
+    <div class="leg">
+      <span><i style="background:var(--casos)"></i>Casos (notificações)</span>
+      <span><i style="background:var(--busca)"></i>Buscas no Google</span>
+      <span class="note" id="legnota"></span>
+    </div>
+    <div id="svgwrap"></div>
+    <div class="tip" id="tip" hidden></div>
+  </section>
+
+  <h2>Ciclos epidêmicos do município</h2>
+  <div class="scroll"><table id="tab"></table></div>
+  <p class="note">Marcos de cada ciclo, sobre a curva suavizada: <b>A</b> primeira semana da subida acima de 10% do pico, <b>B</b> primeira semana acima de 50%, <b>C</b> pico, <b>D</b> primeira semana abaixo de 10% depois do pico. Adiantamento = data do marco nos casos menos data do marco nas buscas, em semanas; positivo significa que as buscas vieram primeiro. Cada curva é normalizada pelo seu máximo no período mostrado (100).</p>
+
+  <details open>
+    <summary>Como ler este painel</summary>
+    <p class="note">A associação é descritiva e não mostra causa. Semanas em que o total de casos despenca mais de 90% de uma semana para outra e volta depois (provável falha de envio das notificações ao InfoDengue, como 02/03 a 20/04/2025) ficam em branco no gráfico, não valem zero. Em 2015 e 2016 o interesse por "dengue" também reflete Zika e chikungunya, então o pico de buscas de 2016 não corresponde só a casos de dengue. Nos primeiros anos da série (2010 a 2014) o índice de buscas é reconstruído com poucos pares de calibração, então o adiantamento dos ciclos dessa época é mais incerto. Municípios pequenos têm poucos casos por semana, e os ciclos deles variam mais.</p>
+  </details>
+
+  <details>
+    <summary>Como carregar os dados reais</summary>
+    <p class="note">Esta página abre com dados sintéticos de demonstração. Para ver os dados do datalake, gere o arquivo com o script de exportação (lê a Gold de casos no MinIO) e carregue-o no botão acima.</p>
+    <pre>system("docker run --rm --env-file minio.env --network datalake_f7af46_airflow -v \"C:/Users/conta/Documents/datalake/dags/base_dengue_trends/exportacao:/saida\" base_dengue_trends-processamento:latest Rscript /saida/exportar_painel.R")</pre>
+  </details>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const DAY=864e5, WK=7*DAY;
+let P=null, sel="32", ser=null, geom=null;
+
+/* ---------- dados de demonstracao (sinteticos) ---------- */
+function demo(){
+  const ini=Date.UTC(2011,0,2), n=800, d=[], t=[];
+  for(let i=0;i<n;i++){const ms=ini+i*WK; t.push(i); d.push(new Date(ms).toISOString().slice(0,10));}
+  const onda=(x,c,w,h)=>h*Math.exp(-((x-c)**2)/(2*w*w));
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const mk=(nome,esc,lead)=>{
+    const centros=[[60,8,500],[160,10,900],[300,9,300],[470,9,1200],[640,10,700]];
+    const c=[],b=[];
+    for(let i=0;i<n;i++){
+      let cs=2,bs=1;
+      centros.forEach(([ct,w,h])=>{cs+=onda(i,ct,w,h)*esc; bs+=onda(i,ct-lead,w,h*0.1*(0.8+0.4*rnd()))});
+      c.push(Math.max(0,Math.round(cs*(0.9+0.2*rnd()))));
+      b.push(Math.round(bs*10)/10);
+    }
+    return {n:nome,d,c,b,lag:lead,rho:0.7+rnd()*0.2};
+  };
+  const series={"32":mk("Espírito Santo",1,3),"3205309":mk("Vitória",.2,2),"3205200":mk("Vila Velha",.25,3),"3205002":mk("Serra",.3,4),"3201308":mk("Cariacica",.18,3)};
+  const ciclos=[]; Object.keys(series).forEach(g=>{ciclosSerie(series[g],g).forEach(c=>ciclos.push(c))});
+  return {demo:true,geradoEm:"demonstração",series,ciclos};
+}
+
+/* ---------- ciclos: mesmo metodo da Gold, usado so na demonstracao ---------- */
+function suav3(x){return x.map((_,i)=>{if(i<1||i>=x.length-1)return null;const a=x[i-1],b=x[i],c=x[i+1];return(a==null||b==null||c==null)?null:(a+b+c)/3})}
+function marcos(s,minAbs){
+  const v=s.map(x=>x==null?-Infinity:x); const top=Math.max(...v); if(!isFinite(top)||top<=0||top<minAbs)return[];
+  const J=13,picos=[];
+  for(let i=0;i<s.length;i++){if(s[i]==null||s[i]<0.2*top||s[i]<minAbs)continue;
+    let ok=true;for(let j=Math.max(0,i-J);j<=Math.min(s.length-1,i+J);j++){if(v[j]>s[i]||(v[j]===s[i]&&j<i)){ok=false;break}}
+    if(ok)picos.push(i)}
+  const vales=[0];for(let k=0;k<picos.length-1;k++){let m=picos[k];for(let j=picos[k];j<=picos[k+1];j++)if(v[j]<v[m])m=j;vales.push(m)}vales.push(s.length-1);
+  return picos.map((p,k)=>{const pico=s[p];let a=p;while(a-1>=vales[k]&&s[a-1]!=null&&s[a-1]>0.1*pico)a--;
+    let b=a;for(let j=a;j<=p;j++){if(s[j]>0.5*pico){b=j;break}}
+    let dd=null,ap=false;for(let j=p+1;j<=vales[k+1];j++){if(s[j]!=null&&s[j]<0.1*pico){dd=j;break}}
+    if(dd==null&&p<s.length-1){dd=vales[k+1];ap=true}
+    return{idx:{A:a,B:b,C:p,D:dd},val:pico,ap}});
+}
+function ciclosSerie(S,g){
+  const sc=suav3(S.c),sb=suav3(S.b),mc=marcos(sc,g==="32"?100:20),mb=marcos(sb,0),usados=new Set(),out=[];
+  mc.forEach((c,k)=>{let par=null,best=1e9;mb.forEach((b,j)=>{const dist=Math.abs(b.idx.C-c.idx.C);if(!usados.has(j)&&dist<best&&dist<=16){best=dist;par=j}});
+    const pb=par==null?null:mb[par]; if(par!=null)usados.add(par);
+    const r={g:+g,ciclo:k+1,ano:+S.d[c.idx.C].slice(0,4),pc:c.val,pb:pb?pb.val:null};
+    ["A","B","C","D"].forEach(m=>{const dc=c.idx[m]==null?null:S.d[c.idx[m]],db=pb&&pb.idx[m]!=null?S.d[pb.idx[m]]:null;
+      r[m+"_c"]=dc;r[m+"_b"]=db;r["a"+m]=(dc&&db)?(Date.parse(dc)-Date.parse(db))/WK:null});
+    r.sit=!pb?"sem_buscas_pareadas":(c.ap||pb.ap||c.idx.D==null||pb.idx.D==null)?"marco_aproximado":"completo";
+    out.push(r)});
+  return out;
+}
+
+/* ---------- utilitarios ---------- */
+const fmtD=s=>s?s.split("-").reverse().join("/"):"—";
+const fmt1=x=>x==null?"—":(Math.round(x*10)/10).toString().replace(".",",");
+const mediana=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const T=s=>Date.parse(s+"T00:00:00Z");
+function isoFrom(ms){return new Date(ms).toISOString().slice(0,10)}
+
+/* ---------- carregar ---------- */
+function carregar(obj){
+  if(!obj||!obj.series)throw new Error("Arquivo sem o campo series.");
+  P=obj;
+  Object.values(P.series).forEach(s=>{s.t=s.d.map(T)});
+  const ids=Object.keys(P.series).sort((a,b)=>a==="32"?-1:b==="32"?1:P.series[a].n.localeCompare(P.series[b].n,"pt"));
+  $("mun").innerHTML=ids.map(g=>`<option value="${g}">${P.series[g].n}</option>`).join("");
+  sel=ids[0];$("mun").value=sel;
+  const o=$("origem");
+  if(P.demo){o.textContent="Dados de demonstração";o.className="tag demo"}else{o.textContent="Dados do datalake, gerados em "+(P.geradoEm||"—");o.className="tag real"}
+  trocarMun();
+}
+function trocarMun(){
+  ser=P.series[sel];
+  const t0=ser.d.findIndex((_,i)=>ser.b[i]!=null);
+  const ini=ser.d[Math.max(0,t0)]||ser.d[0];
+  $("de").min=ser.d[0];$("de").max=$("ate").max=$("ate").min=ser.d[ser.d.length-1];
+  $("de").value=ini;$("ate").value=ser.d[ser.d.length-1];
+  $("sh").value=Math.max(-4,Math.min(8,Math.round(ser.lag||0)));
+  popularCiclos();render();
+}
+function ciclosDe(g){return (P.ciclos||[]).filter(c=>String(c.g)===String(g))}
+function popularCiclos(){
+  const cs=ciclosDe(sel);
+  $("ciclo").innerHTML='<option value="">—</option>'+cs.map(c=>`<option value="${c.ciclo}">Ciclo ${c.ciclo}: pico em ${fmtD(c.C_c)}</option>`).join("");
+}
+
+/* ---------- grafico ---------- */
+function render(){
+  if(!P)return;
+  $("shv").textContent=(+$("sh").value)+(Math.abs($("sh").value)===1?" semana":" semanas");
+  const de=T($("de").value),ate=T($("ate").value),sh=+$("sh").value*WK,sm=$("suav").checked;
+  const idx=[];ser.t.forEach((x,i)=>{if(x>=de&&x<=ate)idx.push(i)});
+  if(!idx.length){$("svgwrap").innerHTML='<p class="note" style="padding:24px">Nenhuma semana no período escolhido.</p>';return}
+  const c0=sm?suav3(ser.c):ser.c,b0=sm?suav3(ser.b):ser.b;
+  const maxC=Math.max(...idx.map(i=>c0[i]??0),1e-9),maxB=Math.max(...idx.map(i=>b0[i]??0),1e-9);
+  const W=Math.max(320,$("svgwrap").clientWidth||900),H=Math.round(Math.max(260,Math.min(420,W*0.38)));
+  const m={l:40,r:14,t:20,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const tmin=ser.t[idx[0]],tmax=ser.t[idx[idx.length-1]];
+  const X=ms=>m.l+(ms-tmin)/Math.max(1,tmax-tmin)*iw,Y=v=>m.t+ih-(v/100)*ih;
+  const path=(arr,mx,off)=>{let d="",pen=false;idx.forEach(i=>{const v=arr[i];if(v==null){pen=false;return}
+      const x=X(ser.t[i]+off);if(x<m.l-1||x>m.l+iw+1){pen=false;return}
+      d+=(pen?"L":"M")+x.toFixed(1)+" "+Y(v/mx*100).toFixed(1);pen=true});return d};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Casos e buscas normalizados">`;
+  [0,25,50,75,100].forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
+  const anos=(tmax-tmin)/(365*DAY),passo=anos>12?2:1;
+  if(anos>1.6){const y0=new Date(tmin).getUTCFullYear()+1,y1=new Date(tmax).getUTCFullYear();
+    for(let y=y0;y<=y1;y+=passo){const x=X(Date.UTC(y,0,1));s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-8}" text-anchor="middle">${y}</text>`}}
+  else{let d=new Date(tmin);d=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);const nm=Math.max(1,Math.round(anos*12/8));let k=0;
+    for(;d<=tmax;d=Date.UTC(new Date(d).getUTCFullYear(),new Date(d).getUTCMonth()+1,1),k++){if(k%nm)continue;const x=X(d);s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x}" y="${H-8}" text-anchor="middle">${isoFrom(d).slice(5,7)}/${isoFrom(d).slice(2,4)}</text>`}}
+  const cic=ciclosDe(sel);
+  cic.forEach(c=>{["A","B","C","D"].forEach(mk=>{
+    const dc=c[mk+"_c"],db=c[mk+"_b"];
+    if(dc){const x=X(T(dc));if(x>=m.l&&x<=m.l+iw){s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--casos)" stroke-opacity=".35" stroke-dasharray="3 3"/><text x="${x}" y="${m.t-6}" text-anchor="middle" style="fill:var(--casos);font-weight:600">${mk}</text>`}}
+    if(db){const x=X(T(db)+sh);if(x>=m.l&&x<=m.l+iw){s+=`<path d="M${x-4} ${m.t+ih+1} L${x+4} ${m.t+ih+1} L${x} ${m.t+ih-7}Z" fill="var(--busca)"/>`}}})});
+  s+=`<path d="${path(c0,maxC,0)}" fill="none" stroke="var(--casos)" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<path d="${path(b0,maxB,sh)}" fill="none" stroke="var(--busca)" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<line id="cx" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mut)" visibility="hidden"/><rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  $("svgwrap").innerHTML=s;
+  $("legnota").textContent=sh?`Buscas deslocadas ${+$("sh").value>0?"para a direita":"para a esquerda"} em ${Math.abs($("sh").value)} semana(s). Triângulos azuis: marcos A–D das buscas; letras: marcos dos casos.`:"Triângulos azuis: marcos A–D das buscas; letras tracejadas: marcos dos casos.";
+  geom={idx,m,iw,W,tmin,tmax,c0,b0,maxC,maxB,sh};
+  const hit=$("hit");
+  hit.addEventListener("pointermove",e=>{const r=hit.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*iw+m.l,ms=tmin+(px-m.l)/iw*(tmax-tmin);
+    let best=idx[0],bd=1e18;idx.forEach(i=>{const dd=Math.abs(ser.t[i]-ms);if(dd<bd){bd=dd;best=i}});
+    const x=X(ser.t[best]);const cx=$("cx");cx.setAttribute("x1",x);cx.setAttribute("x2",x);cx.setAttribute("visibility","visible");
+    const tip=$("tip");tip.hidden=false;
+    const bi=ser.t.findIndex(t=>t+sh===ser.t[best]);
+    const bv=bi>=0?b0[bi]:null;
+    tip.innerHTML=`<b>Semana de ${fmtD(ser.d[best])}</b><br>Casos: <b>${c0[best]==null?"—":fmt1(c0[best])}</b> (${c0[best]==null?"—":fmt1(c0[best]/maxC*100)})<br>Buscas${sh?" deslocadas":""}: <b>${bv==null?"—":fmt1(bv)}</b> (${bv==null?"—":fmt1(bv/maxB*100)})`;
+    const cr=$("chart").getBoundingClientRect(),left=e.clientX-cr.left+14;
+    tip.style.left=Math.min(left,cr.width-170)+"px";tip.style.top=(e.clientY-cr.top-10)+"px"});
+  hit.addEventListener("pointerleave",()=>{$("tip").hidden=true;$("cx").setAttribute("visibility","hidden")});
+  tabela();kpis(idx);
+}
+
+/* ---------- indicadores e tabela ---------- */
+function kpis(idx){
+  const cs=ciclosDe(sel),de=$("de").value,ate=$("ate").value;
+  const noPer=cs.filter(c=>c.C_c>=de&&c.C_c<=ate);
+  const med=mediana(noPer.map(c=>c.aC));
+  const semB=idx.filter(i=>ser.b[i]!=null).length;
+  const l=ser.lag;
+  $("kpis").innerHTML=[
+    [l==null?"—":(l>0?"+":"")+l+" sem.","Melhor defasagem (correlação máxima)"+(ser.rho!=null?`, ρ de Spearman = ${fmt1(ser.rho).replace(",",",")}`:"")],
+    [noPer.length,"Ciclos com pico no período"],
+    [med==null?"—":(med>0?"+":"")+fmt1(med)+" sem.","Adiantamento mediano das buscas no pico"],
+    [semB+" de "+idx.length,"Semanas do período com buscas"]
+  ].map(([v,t])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+}
+function tabela(){
+  const cs=ciclosDe(sel),sel2=$("ciclo").value;
+  const cl=x=>x==null?"—":`<span>${x>0?"+":""}${fmt1(x)}</span>`;
+  const cc=x=>x==null?"":(x>0?"pos":x<0?"neg":"");
+  const nome={completo:"completo",marco_aproximado:"marco aproximado",sem_buscas_pareadas:"sem buscas"};
+  $("tab").innerHTML=`<thead><tr><th>Ciclo</th><th>Pico dos casos</th><th>Adiant. A</th><th>Adiant. B</th><th>Adiant. C</th><th>Adiant. D</th><th>Situação</th></tr></thead><tbody>`+
+    (cs.length?cs.map(c=>`<tr class="${String(c.ciclo)===sel2?"cur":""}"><td>${c.ciclo}</td><td>${fmtD(c.C_c)}</td>`+
+      ["aA","aB","aC","aD"].map(k=>`<td class="${cc(c[k])}">${cl(c[k])}</td>`).join("")+`<td>${nome[c.sit]||c.sit}</td></tr>`).join("")
+     :`<tr><td colspan="7" style="text-align:left;color:var(--mut)">Sem ciclos identificados para esta série.</td></tr>`)+"</tbody>";
+}
+
+/* ---------- eventos ---------- */
+$("mun").onchange=e=>{sel=e.target.value;trocarMun()};
+["de","ate","suav"].forEach(i=>$(i).addEventListener("input",render));
+$("sh").addEventListener("input",render);
+$("b-best").onclick=()=>{$("sh").value=Math.max(-4,Math.min(8,Math.round(ser.lag||0)));render()};
+$("b-zero").onclick=()=>{$("sh").value=0;render()};
+function recorte(anos){const fim=ser.d[ser.d.length-1];$("ate").value=fim;
+  $("de").value=anos?isoFrom(Math.max(ser.t[0],T(fim)-anos*365.25*DAY)):ser.d[Math.max(0,ser.d.findIndex((_,i)=>ser.b[i]!=null))];render()}
+$("b-tudo").onclick=()=>recorte(0);$("b-5").onclick=()=>recorte(5);$("b-2").onclick=()=>recorte(2);
+$("ciclo").onchange=e=>{const c=ciclosDe(sel).find(x=>String(x.ciclo)===e.target.value);
+  if(c&&c.A_c&&c.D_c){$("de").value=isoFrom(Math.max(ser.t[0],T(c.A_c)-12*WK));$("ate").value=isoFrom(Math.min(ser.t[ser.t.length-1],T(c.D_c)+12*WK))}
+  render()};
+$("arq").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{let tx=String(r.result).trim();tx=tx.replace(/^window\.PAINEL\s*=\s*/,"").replace(/;\s*$/,"");carregar(JSON.parse(tx))}
+    catch(err){alert_("Não consegui ler o arquivo: "+err.message)}};r.readAsText(f)};
+function alert_(msg){const n=$("origem");n.textContent=msg;n.className="tag demo"}
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(render,80)}).observe($("svgwrap"));
+carregar(demo());
+})();
+</script>
+
+</body></html>

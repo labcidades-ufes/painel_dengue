@@ -10,7 +10,7 @@ painel_dengue/
 ├── processamento/            # Dockerfile, processamento.R, metodologia_painel.R, municipios_ibge.csv
 ├── exportacao/               # Dockerfile, exportacao.R
 ├── tests/test_painel.R       # testes das funções puras (sem MinIO)
-└── docs/
+└── painel/                   # app Shiny: app.R, Dockerfile, implantacao/ (SFTP + Caddy)
 ```
 
 ## Etapas
@@ -20,7 +20,7 @@ painel_dengue/
 | Processamento | `gold/base_dengue_trends/trends_serie_historica_*` e `trends_serie_municipal_*` (opcional); `gold/base_dengue_casos/casos_semanal_*` | `gold/painel_dengue/{painel_semanal, associacao_defasagem, qualidade, ciclos_epidemicos}_<AAAAMMDD>.parquet` |
 | Exportação | Gold de `painel_dengue` | `dataviz/painel_dengue/dataviz_painel_dengue.RData` e `dataviz/painel_dengue/csv/painel_dengue_<tabela>.csv` |
 
-O app Shiny (repositório `painel_dengue_app`) só lê o `.RData`; todo o cálculo fica aqui.
+O app Shiny (pasta `painel/`) só lê o `.RData`; todo o cálculo fica nas etapas acima. A pasta `painel/` não segue o padrão `<etapa>/` das DAGs e não é uma etapa do Airflow: é publicada pelo container descrito em `painel/implantacao/README.md`.
 
 ## Metodologia (`buscas_casos_semanal_v1`)
 

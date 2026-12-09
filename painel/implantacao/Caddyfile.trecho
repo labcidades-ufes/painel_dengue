@@ -1,0 +1,6 @@
+# Dentro do bloco {$PAINEL_DOMINIO} { ... } do Caddyfile, antes do "handle" final.
+# Painel de dengue: publico. O Shiny precisa da barra no fim do endereco.
+redir /dengue /dengue/
+handle_path /dengue/* {
+	reverse_proxy painel-dengue:3838
+}
