@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libuv1t64 && \
 
 WORKDIR /app
 COPY app.R funcoes.R dados_painel_bkp.RData ./
+COPY www ./www
 COPY implantacao/iniciar-painel.sh /usr/local/bin/iniciar-painel.sh
 
 EXPOSE 3838

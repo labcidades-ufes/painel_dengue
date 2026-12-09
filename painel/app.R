@@ -61,15 +61,19 @@ obter_dados <- function() {
   estado_dados$dados
 }
 
-COR_CASOS <- "#b4470f"
-COR_BUSCAS <- "#1f5fbf"
+COR_CASOS <- "#933931"
+COR_BUSCAS <- "#855eca"
+
+tema_painel <- bs_theme(
+  version = 5, bg = "#f4f6f9", fg = "#1d2321", primary = "#855eca",
+  base_font = "'Source Sans Pro', 'Segoe UI', Helvetica, Arial, sans-serif"
+)
 
 # ---- Interface -------------------------------------------------------------
 ui <- function(request) {
   dados <- obter_dados()
-  req_ok <- !is.null(dados)
-  if (!req_ok) {
-    return(page_fluid(theme = bs_theme(version = 5), h4("Dados indisponíveis no momento.")))
+  if (is.null(dados)) {
+    return(page_fluid(theme = tema_painel, h4("Dados indisponíveis no momento.")))
   }
   muns <- unique(dados$painel[, c("geocodigo", "municipio")])
   muns <- muns[order(muns$geocodigo != 32L, muns$municipio), ]
@@ -77,33 +81,58 @@ ui <- function(request) {
   datas <- range(dados$painel$data_inicio_se, na.rm = TRUE)
 
   page_fluid(
-    theme = bs_theme(version = 5, bg = "#ffffff", fg = "#1d2321"),
-    tags$head(tags$style(HTML(".kpi{border:1px solid #dfe3df;border-radius:10px;padding:10px 14px}
-      .kpi b{display:block;font-size:20px}.kpi span{color:#66706b;font-size:12px}"))),
-    h4("Dengue e buscas no Google — Espírito Santo"),
-    p(class = "text-muted",
-      "Semanas epidemiológicas (domingo a sábado). A associação é descritiva e não mostra causa."),
-    layout_columns(
-      col_widths = c(3, 4, 5),
-      selectInput("mun", "Município", choices = escolhas, selected = 32L),
-      sliderInput("deslocar", "Deslocar buscas (semanas)", min = -4, max = 8, value = 0, step = 1),
-      div(
-        radioButtons("escala", "Escala do gráfico", inline = TRUE,
-                     choices = c("Mesmo eixo (% do pico)" = "normalizado", "Valores reais (dois eixos)" = "real")),
-        checkboxInput("suavizar", "Suavizar (média de 3 semanas)", value = TRUE)
-      )
-    ),
-    plotlyOutput("grafico", height = "520px"),
-    uiOutput("nota_lacunas"),
-    sliderInput("periodo", NULL, min = datas[1], max = datas[2], value = c(max(datas[1], datas[2] - 365 * 5), datas[2]),
-                timeFormat = "%m/%Y", width = "100%"),
-    uiOutput("indicadores"),
-    h5("Ciclos epidêmicos do município"),
-    tableOutput("ciclos"),
-    p(class = "text-muted", style = "font-size:12px",
-      "Adiantamento do pico: semanas entre o pico de buscas e o de casos. Valor positivo, as buscas vieram antes; ",
-      "negativo, vieram depois. Não há regra de que as buscas antecedam os casos em todo ciclo."),
-    uiOutput("rodape")
+    theme = tema_painel,
+    title = "Dengue e buscas no Google — Espírito Santo",
+    tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "painel.css")),
+
+    div(class = "topo",
+        img(src = "logo.png", height = 46, alt = "LabCidades"),
+        img(src = "labcidades.png", class = "logo-lab", alt = "LabCidades")),
+
+    div(class = "container-painel",
+      div(id = "cartao_externo",
+        div(class = "cabecalho",
+          div(tags$h6("Labcidades / Escritórios de Dados Municipais"),
+              tags$h3(tags$strong("Painel de Monitoramento: Dengue e Buscas no Google"))),
+          actionLink("info", NULL, icon = icon("circle-question"), class = "btn-info-painel")),
+
+        div(id = "borda_interna",
+          div(class = "linha-controles",
+            div(class = "pilula", selectInput("mun", "Município", choices = escolhas, selected = 32L)),
+            div(class = "pilula larga",
+                sliderInput("periodo", "Período", min = datas[1], max = datas[2],
+                            value = c(max(datas[1], datas[2] - 365 * 5), datas[2]),
+                            timeFormat = "%m/%Y", ticks = FALSE, width = "100%"))),
+          div(class = "linha-controles",
+            div(class = "pilula", sliderInput("deslocar", "Deslocar buscas (semanas)",
+                                              min = -4, max = 8, value = 0, step = 1, ticks = FALSE)),
+            div(class = "pilula",
+                radioButtons("escala", "Escala do gráfico", inline = TRUE,
+                             choices = c("Mesmo eixo (% do pico)" = "normalizado",
+                                         "Valores reais (dois eixos)" = "real")),
+                checkboxInput("suavizar", "Suavizar (média de 3 semanas)", value = TRUE))),
+
+          uiOutput("indicadores"),
+
+          div(class = "cartao-branco",
+            tabsetPanel(id = "abas",
+              tabPanel("Gráfico",
+                       plotlyOutput("grafico", height = "460px"),
+                       uiOutput("nota_lacunas")),
+              tabPanel("Ciclos epidêmicos",
+                       h5("Ciclos epidêmicos do município", style = "margin-top:10px"),
+                       tableOutput("ciclos"),
+                       p(class = "text-muted", style = "font-size:12px",
+                         "Adiantamento do pico: semanas entre o pico de buscas e o de casos. Valor positivo, as buscas vieram antes; ",
+                         "negativo, vieram depois. Não há regra de que as buscas antecedam os casos em todo ciclo.")))),
+
+          div(class = "cartao-branco",
+            div(class = "parceria",
+                tags$strong("Parceria:"),
+                img(src = "logo_secti.jpg", alt = "SECTI"),
+                img(src = "logo_ufes.png", alt = "UFES")))),
+
+        uiOutput("rodape")))
   )
 }
 
@@ -149,16 +178,20 @@ server <- function(input, output, session) {
                 line = list(color = COR_BUSCAS, width = 2),
                 hovertemplate = "%{x|%d/%m/%Y}<br>Buscas: %{customdata:.1f}<extra></extra>")
     if (normalizado) {
-      p <- layout(p, yaxis = list(title = "% do pico no período", rangemode = "tozero", range = c(0, 105)))
+      p <- layout(p, yaxis = list(title = "% do pico no período", rangemode = "tozero", range = c(0, 105),
+                         showgrid = FALSE, showline = TRUE, zeroline = FALSE))
     } else {
       p <- layout(p,
-        yaxis = list(title = list(text = "Casos por semana", font = list(color = COR_CASOS)), rangemode = "tozero"),
+        yaxis = list(title = list(text = "Casos por semana", font = list(color = COR_CASOS)), rangemode = "tozero",
+                    showgrid = FALSE, showline = TRUE, zeroline = FALSE),
         yaxis2 = list(title = list(text = "Buscas (índice semanal)", font = list(color = COR_BUSCAS)),
-                      overlaying = "y", side = "right", rangemode = "tozero", showgrid = FALSE))
+                      overlaying = "y", side = "right", rangemode = "tozero", showgrid = FALSE, showline = TRUE))
     }
     p |>
-      layout(legend = list(orientation = "h", y = 1.08), hovermode = "x unified",
-             margin = list(t = 30), shapes = formas) |>
+      layout(font = list(family = "Arial", color = "#000"),
+             xaxis = list(tickformat = "%d-%m-%Y", tickangle = -33, showline = TRUE),
+             legend = list(orientation = "h", x = 0.01, y = 1.1, bgcolor = "rgba(255,255,255,0)"),
+             hovermode = "x unified", margin = list(t = 30), shapes = formas) |>
       config(displaylogo = FALSE)
   })
 
@@ -197,10 +230,26 @@ server <- function(input, output, session) {
     )
   }, na = "—")
 
+  observeEvent(input$info, {
+    showModal(modalDialog(
+      size = "l", easyClose = TRUE, footer = modalButton("Fechar"),
+      title = "Dengue e buscas no Google",
+      tagList(
+        tags$p("O painel compara, por semana epidemiológica (domingo a sábado), os casos de dengue no Espírito Santo, ",
+               "no estado e por município, com o interesse de busca pelo tema no Google (Google Trends)."),
+        tags$p("Os casos vêm do InfoDengue e do SINAN. As buscas são um índice relativo de interesse, não uma contagem de pessoas, ",
+               "e o Google mudou a forma de medir em 2016 e 2022."),
+        tags$p("A associação entre buscas e casos é descritiva e não mostra causa. Em \"% do pico\", cada curva é dividida pelo próprio ",
+               "máximo no período, para comparar o momento e o formato das ondas, não o tamanho."),
+        tags$p("Para maiores informações, entre em contato através do e-mail: ead.cidadesinteligentes@ufes.br")
+      )
+    ))
+  })
+
   output$rodape <- renderUI({
     meta <- dados$meta
     if (is.null(meta)) return(NULL)
-    p(class = "text-muted", style = "font-size:12px",
+    p(class = "rodape-painel",
       paste0("Atualizado em ", meta$gerado_em[1], ". Método: ", meta$metodologia[1], "."))
   })
 }
