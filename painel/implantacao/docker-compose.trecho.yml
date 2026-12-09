@@ -1,29 +1,23 @@
 # Trechos para colar no docker-compose.yml do painel-conecta-turismo-app.
-# O painel de dengue usa o mesmo servidor SFTP e o mesmo Caddy do Conecta Turismo.
+# O painel de dengue usa o mesmo Caddy do Conecta Turismo. Ele e publico e nao
+# tem login nem credencial: so le um volume que a DAG preenche.
 
 services:
-  sftp:
-    volumes:
-      # ... volumes que ja existem ...
-      # Pasta de upload do usuario painel_dengue (o app le esta mesma pasta)
-      - ./sftp-data/painel_dengue:/home/painel_dengue/upload
-      - ./ssh-keys/painel_dengue.pub:/home/painel_dengue/.ssh/keys/painel_dengue.pub:ro
-    # Acrescente o segundo usuario (UID 1002) ao comando que ja existe:
-    command: >
-      painel_conecta_turismo::1001
-      painel_dengue::1002
-
   painel-dengue:
     # Codigo clonado em dengue/painel_dengue/painel/ (labcidades-ufes/painel_dengue)
     build: ./dengue/painel_dengue/painel
     image: painel-dengue:latest
     container_name: painel-dengue
     volumes:
-      # Mesma pasta de upload, somente leitura: o app nunca escreve nem tem
-      # credencial para o Data Lake.
-      - ./sftp-data/painel_dengue:/dados:ro
+      # Volume que a exportacao da DAG painel_dengue preenche; o app so le.
+      - painel_dengue_dados:/dados:ro
     restart: unless-stopped
 
   caddy:
     depends_on:
       - painel-dengue   # alem dos que ja existem
+
+volumes:
+  # Nome fixo: a DAG monta o mesmo volume pelo nome (PAINEL_DENGUE_VOLUME).
+  painel_dengue_dados:
+    name: painel_dengue_dados

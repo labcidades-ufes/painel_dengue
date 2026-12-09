@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
+from docker.types import Mount
 import os
 
 default_args = {
@@ -14,18 +15,14 @@ default_args = {
 docker_network = os.getenv('DOCKER_NETWORK')
 
 
-# Envio do .RData ao servidor do painel por SFTP, como em painel_conecta_turismo:
-# o servidor e o do painel na mesma maquina, alcancado pelo nome do container na
-# rede Docker do Airflow. A chave fica em .segredos/ (fora do git) e entra na
-# imagem de exportacao no build.
-sftp_env = {
-    'SFTP_HOST': os.getenv('PAINEL_DENGUE_SFTP_HOST', 'sftp-painel-conecta-turismo'),
-    'SFTP_PORT': os.getenv('PAINEL_DENGUE_SFTP_PORT', '22'),
-    'SFTP_USER': os.getenv('PAINEL_DENGUE_SFTP_USER', 'painel_dengue'),
-}
+# O painel publico roda na mesma maquina e le o volume Docker abaixo em somente
+# leitura. A exportacao grava o .RData nele; nao ha senha nem chave. O nome do
+# volume e fixo (declarado com name: no docker-compose do painel).
+VOLUME_PAINEL = os.getenv('PAINEL_DENGUE_VOLUME', 'painel_dengue_dados')
+mounts_painel = [Mount(source=VOLUME_PAINEL, target='/publicado', type='volume')]
 
 
-def etapa(task_id, etapa_nome, horas=1, environment=None):
+def etapa(task_id, etapa_nome, horas=1, mounts=None):
     return DockerOperator(
         task_id=task_id,
         image=f'painel_dengue-{etapa_nome}:latest',
@@ -35,7 +32,7 @@ def etapa(task_id, etapa_nome, horas=1, environment=None):
         network_mode=docker_network,
         mount_tmp_dir=False,
         execution_timeout=timedelta(hours=horas),
-        environment=environment or {},
+        mounts=mounts or [],
     )
 
 
@@ -53,6 +50,6 @@ with DAG(
     # semanal) e o sensor compara datas logicas iguais. O painel le sempre a
     # copia plana mais recente de cada Gold; dispare-o depois das duas bases.
     processamento = etapa('processamento', 'processamento')
-    exportacao = etapa('exportacao', 'exportacao', environment=sftp_env)
+    exportacao = etapa('exportacao', 'exportacao', mounts=mounts_painel)
 
     processamento >> exportacao

@@ -10,7 +10,7 @@ painel_dengue/
 ├── processamento/            # Dockerfile, processamento.R, metodologia_painel.R, municipios_ibge.csv
 ├── exportacao/               # Dockerfile, exportacao.R
 ├── tests/test_painel.R       # testes das funções puras (sem MinIO)
-└── painel/                   # app Shiny: app.R, Dockerfile, implantacao/ (SFTP + Caddy)
+└── painel/                   # app Shiny: app.R, Dockerfile, implantacao/ (volume + Caddy)
 ```
 
 ## Etapas

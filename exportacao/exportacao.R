@@ -8,10 +8,10 @@
 # Saidas em dataviz/painel_dengue/:
 #   dataviz_painel_dengue.RData   objetos: painel, associacao, qualidade, ciclos, metadados_painel
 #   csv/painel_dengue_<tabela>.csv
-# Se SFTP_HOST estiver definido, envia tambem o .RData ao servidor do painel
-# (pasta upload/ do usuario SFTP). O app Shiny le essa pasta em somente leitura
-# e mantem a versao anterior se um arquivo chegar incompleto.
-#   SFTP_HOST, SFTP_PORT (22), SFTP_USER, SFTP_KEY_PATH (/segredos/sftp_key)
+# Se a pasta /publicado existir (volume Docker compartilhado com o container do
+# painel, montado pela DAG), grava tambem o .RData la, por troca atomica. O app
+# monta o mesmo volume em somente leitura. Nao ha senha nem chave: o painel e
+# publico e nao tem caminho de volta ao datalake.
 
 source("utils.R")
 
@@ -33,23 +33,17 @@ enviar <- function(arquivo_local, destino) {
   cat("[EXPORTACAO] Salvo:", destino, "\n")
 }
 
-enviar_sftp <- function(arquivo_local) {
-  host <- Sys.getenv("SFTP_HOST", "")
-  if (!nzchar(host)) {
-    cat("[EXPORTACAO] SFTP_HOST nao definido: envio ao painel ignorado\n")
+publicar_no_painel <- function(arquivo_local) {
+  pasta <- Sys.getenv("PAINEL_DENGUE_PUBLICADO_DIR", "/publicado")
+  if (!dir.exists(pasta)) {
+    cat("[EXPORTACAO] Pasta", pasta, "ausente: publicacao no painel ignorada\n")
     return(invisible(FALSE))
   }
-  ok <- upload_file_to_sftp(
-    local_file = arquivo_local,
-    remote_path = "upload/dataviz_painel_dengue.RData",
-    host = host,
-    port = as.integer(Sys.getenv("SFTP_PORT", "22")),
-    username = Sys.getenv("SFTP_USER", "painel_dengue"),
-    key_file = Sys.getenv("SFTP_KEY_PATH", "/segredos/sftp_key"),
-    key_passphrase = ""
-  )
-  if (!isTRUE(ok)) stop("Falha ao enviar o arquivo ao servidor do painel por SFTP.")
-  cat("[EXPORTACAO] Enviado por SFTP:", host, "\n")
+  destino <- file.path(pasta, "dataviz_painel_dengue.RData")
+  temporario <- paste0(destino, ".tmp")
+  if (!file.copy(arquivo_local, temporario, overwrite = TRUE)) stop("Falha ao copiar para ", temporario)
+  if (!file.rename(temporario, destino)) stop("Falha ao publicar ", destino)
+  cat("[EXPORTACAO] Publicado no painel:", destino, "\n")
   invisible(TRUE)
 }
 
@@ -77,7 +71,7 @@ exportacao <- function() {
   on.exit(unlink(local), add = TRUE)
   save(painel, associacao, qualidade, ciclos, metadados_painel, file = local)
   enviar(local, sprintf("dataviz/%s/dataviz_painel_dengue.RData", DOMINIO))
-  enviar_sftp(local)
+  publicar_no_painel(local)
 
   for (nome in names(t)) {
     csv <- file.path(tempdir(), sprintf("painel_dengue_%s.csv", nome))
