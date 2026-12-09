@@ -18,6 +18,16 @@ bm <- gc_buscas_municipal(sm, ref)
 ok(nrow(bm) == 1 && bm$data_inicio_se == as.Date("2021-01-03") && bm$buscas == 7 && bm$geocodigo == 3205309L,
    "buscas municipais pelo sabado")
 
+# Semana em que todos os municipios vem zerados vira NA (Google nao listou); zero isolado fica 0.
+ref2 <- data.frame(codigo_ibge = c(3205309L, 3200102L), nome = c("Vitória", "Afonso Cláudio"))
+sm2 <- data.frame(municipio_padronizado = rep(c("Vitoria", "Afonso Claudio"), each = 2),
+                  data = rep(as.Date(c("2021-01-09", "2021-01-16")), 2),
+                  valor = c(5, 0, 0, 0))
+bm2 <- gc_buscas_municipal(sm2, ref2)
+ok(all(is.na(bm2$buscas[bm2$data_inicio_se == as.Date("2021-01-10")])), "semana toda zerada vira NA")
+ok(bm2$buscas[bm2$geocodigo == 3205309L & bm2$data_inicio_se == as.Date("2021-01-03")] == 5, "semana com sinal preservada")
+ok(bm2$buscas[bm2$geocodigo == 3200102L & bm2$data_inicio_se == as.Date("2021-01-03")] == 0, "zero isolado continua zero")
+
 # Fases: onda unica.
 onda <- c(0, 0, 1, 3, 8, 20, 40, 60, 40, 20, 8, 3, 1, 0, 0)
 f <- gc_fases(onda)

@@ -95,6 +95,11 @@ gc_buscas_municipal <- function(serie_municipal, referencia) {
   out <- data.frame(geocodigo = as.integer(d$geocodigo), data_inicio_se = d$data_inicio_se,
                     buscas = as.numeric(d$valor))
   rownames(out) <- NULL
+  # Semana em que todos os municipios vem zerados: o Google nao listou nenhum
+  # municipio (janela sem sinal). Isso e ausencia de informacao, nao busca nula.
+  soma_semana <- tapply(out$buscas, as.integer(out$data_inicio_se), function(x) sum(x, na.rm = TRUE))
+  sem_sinal <- soma_semana[as.character(as.integer(out$data_inicio_se))] <= 0
+  out$buscas[!is.na(sem_sinal) & sem_sinal] <- NA_real_
   out
 }
 

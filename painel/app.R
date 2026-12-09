@@ -201,7 +201,7 @@ server <- function(input, output, session) {
     if (!nrow(lacunas(d$data_inicio_se, d$casos)) && !nrow(lacunas(d$data_inicio_se, d$buscas))) return(NULL)
     p(class = "text-muted", style = "font-size:12px",
       "Em \"% do pico\", cada curva é dividida pelo próprio máximo no período: compara o formato e o momento das ondas, não o tamanho. Passe o mouse para ver os valores reais. ",
-      "Faixas cinzas: semanas sem dado da fonte. A Gold de casos deixa a queda de mais de 90% que dura semanas ",
+      "Faixas cinzas: semanas sem dado da fonte (nas buscas municipais, inclui semanas em que o Google não listou nenhum município). A Gold de casos deixa a queda de mais de 90% que dura semanas ",
       "e volta como ausente, em vez de mostrar zero, e nada é interpolado nas buscas nem nos casos.")
   })
 
