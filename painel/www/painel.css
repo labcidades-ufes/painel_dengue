@@ -1,66 +1,69 @@
-/* Estetica do painel Dengue/LabCidades: roxo, cartoes arredondados e pilulas lilas. */
-body { background: #f4f6f9; font-family: "Source Sans Pro", "Segoe UI", Helvetica, Arial, sans-serif; }
+/* Identidade LabCidades (dez/2026): roxo #5f489d, verde-agua #32bcae, cinza #6d6e71, fonte Ufes Sans. */
+@font-face { font-family: "Ufes Sans"; src: url("fonts/UfesSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Ufes Sans"; src: url("fonts/UfesSans-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Ufes Sans"; src: url("fonts/UfesSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+body { background: #f4f6f9; font-family: "Ufes Sans", "Segoe UI", Helvetica, Arial, sans-serif; }
 
 /* Barra superior com os logos */
 .topo { background: #fff; display: flex; align-items: center; gap: 16px; padding: 8px 24px;
   border-bottom: 1px solid #dee2e6; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-.topo .logo-lab { margin-left: auto; height: 42px; }
+.topo .marca-lab { height: 46px; width: auto; }
 
 .container-painel { max-width: 1320px; margin: 12px auto 24px; padding: 0 12px; }
 
 /* Cartao externo roxo */
-#cartao_externo { background: linear-gradient(180deg, #9a74dd 0%, #855eca 55%); color: #fff;
+#cartao_externo { background: linear-gradient(180deg, #7b65b5 0%, #5f489d 55%); color: #fff;
   border-radius: 25px; box-shadow: 0 10px 22px rgba(0,0,0,.2); padding-bottom: 12px; }
 .cabecalho { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 26px 10px; }
 .cabecalho h6 { margin: 0 0 4px; font-weight: 400; font-size: .95rem; }
 .cabecalho h3 { margin: 0; font-size: 1.6rem; }
 .btn-info-painel { font-size: 24px; color: #fff !important; line-height: 1; }
-.btn-info-painel:hover { color: #E3D8FE !important; }
+.btn-info-painel:hover { color: #e7e2f2 !important; }
 
 /* Cartao interno com a borda em relevo */
-#borda_interna { background: #855eca; margin: 0 12px; padding: 10px;
-  border-style: none groove groove ridge; border-width: 3px; border-color: #A373F7;
+#borda_interna { background: #5f489d; margin: 0 12px; padding: 10px;
+  border-style: none groove groove ridge; border-width: 3px; border-color: #8c78c4;
   border-radius: 10px 10px 25px 25px; }
 
 /* Pilulas lilas dos controles */
 .linha-controles { display: flex; flex-wrap: wrap; gap: 10px; margin: 5px 5px 8px; }
-.pilula { background: #E3D8FE; color: #3d2477; border-radius: 20px; padding: 8px 18px 2px;
+.pilula { background: #e7e2f2; color: #3a2b66; border-radius: 20px; padding: 8px 18px 2px;
   flex: 1 1 260px; min-width: 240px; box-shadow: 0 2px 5px rgba(0,0,0,.15); }
 .pilula.larga { flex: 3 1 420px; }
 .pilula .shiny-input-container { margin: 0 0 6px; width: 100% !important; }
-.pilula .control-label, .pilula label.control-label { font-size: 12px; font-weight: 600; color: #4b2f8a; margin-bottom: 2px; }
-.pilula .form-select, .pilula .form-control { border-radius: 14px; border-color: #c9b6f3; }
+.pilula .control-label, .pilula label.control-label { font-size: 12px; font-weight: 600; color: #4a3780; margin-bottom: 2px; }
+.pilula .form-select, .pilula .form-control { border-radius: 14px; border-color: #c3b8df; }
 .pilula .radio-inline, .pilula .form-check { font-size: 13px; }
-.pilula .form-check-input:checked { background-color: #855eca; border-color: #855eca; }
+.pilula .form-check-input:checked { background-color: #5f489d; border-color: #5f489d; }
 .pilula .form-group { margin-bottom: 4px; }
 
 /* Barras deslizantes em roxo */
-.irs--shiny .irs-bar { background: #855eca; border-top: 1px solid #855eca; border-bottom: 1px solid #855eca; }
-.irs--shiny .irs-line { background: #fff; border: 1px solid #c9b6f3; }
-.irs--shiny .irs-handle { background: #855eca; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
-.irs--shiny .irs-from, .irs--shiny .irs-to, .irs--shiny .irs-single { background: #855eca; }
-.irs--shiny .irs-from:before, .irs--shiny .irs-to:before, .irs--shiny .irs-single:before { border-top-color: #855eca; }
-.irs--shiny .irs-min, .irs--shiny .irs-max { background: transparent; color: #4b2f8a; }
+.irs--shiny .irs-bar { background: #5f489d; border-top: 1px solid #5f489d; border-bottom: 1px solid #5f489d; }
+.irs--shiny .irs-line { background: #fff; border: 1px solid #c3b8df; }
+.irs--shiny .irs-handle { background: #5f489d; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.irs--shiny .irs-from, .irs--shiny .irs-to, .irs--shiny .irs-single { background: #5f489d; }
+.irs--shiny .irs-from:before, .irs--shiny .irs-to:before, .irs--shiny .irs-single:before { border-top-color: #5f489d; }
+.irs--shiny .irs-min, .irs--shiny .irs-max { background: transparent; color: #4a3780; }
 
 /* Cartoes brancos arredondados */
 .cartao-branco { background: #fff; color: #1d2321; border-radius: 25px; padding: 10px 14px;
   margin: 8px 5px 10px; box-shadow: 0 6px 14px rgba(0,0,0,.22); }
-.kpi { background: #fff; color: #1d2321; border-radius: 25px; padding: 10px 18px;
+.kpi { border-top: 4px solid #32bcae; background: #fff; color: #1d2321; border-radius: 25px; padding: 10px 18px;
   box-shadow: 0 6px 14px rgba(0,0,0,.22); }
-.kpi b { display: block; font-size: 22px; color: #855eca; }
-.kpi span { color: #66706b; font-size: 12px; }
+.kpi b { display: block; font-size: 22px; color: #5f489d; }
+.kpi span { color: #6d6e71; font-size: 12px; }
 #indicadores { margin: 8px 5px 0; }
 
 /* Abas */
 .nav-tabs { border-bottom: 1px solid #dee2e6; }
-.nav-tabs .nav-link { color: #855eca; border-radius: 12px 12px 0 0; font-weight: 600; }
-.nav-tabs .nav-link.active { color: #4b2f8a; border-color: #dee2e6 #dee2e6 #fff; }
+.nav-tabs .nav-link { color: #5f489d; border-radius: 12px 12px 0 0; font-weight: 600; }
+.nav-tabs .nav-link.active { color: #4a3780; border-color: #dee2e6 #dee2e6 #fff; box-shadow: inset 0 -3px 0 #32bcae; }
 .tab-content { padding: 8px 4px 2px; }
-.cartao-branco table thead th { color: #4b2f8a; border-bottom: 2px solid #A373F7; }
+.cartao-branco table thead th { color: #4a3780; border-bottom: 2px solid #8c78c4; }
 
 /* Parceria */
 .parceria { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
 .parceria img { height: 90px; width: auto; }
 
 /* Rodape sobre o roxo */
-.rodape-painel { color: #efe8ff; font-size: 12px; padding: 8px 26px 0; margin: 0; }
+.rodape-painel { color: #ece8f5; font-size: 12px; padding: 8px 26px 0; margin: 0; }

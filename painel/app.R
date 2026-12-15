@@ -62,12 +62,14 @@ obter_dados <- function() {
 }
 
 COR_CASOS <- "#933931"
-COR_BUSCAS <- "#855eca"
-COR_CONFIRMADOS <- "#008a6e"
+# Identidade LabCidades: roxo da marca nas buscas; verde-agua da marca escurecido um passo
+# nos confirmados (o #32bcae puro tem contraste 2,3:1 com o fundo branco, abaixo de 3:1).
+COR_BUSCAS <- "#5f489d"
+COR_CONFIRMADOS <- "#1f9a8e"
 
 tema_painel <- bs_theme(
-  version = 5, bg = "#f4f6f9", fg = "#1d2321", primary = "#855eca",
-  base_font = "'Source Sans Pro', 'Segoe UI', Helvetica, Arial, sans-serif"
+  version = 5, bg = "#f4f6f9", fg = "#1d2321", primary = "#5f489d", secondary = "#6d6e71",
+  base_font = "'Ufes Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 )
 
 # ---- Interface -------------------------------------------------------------
@@ -87,8 +89,7 @@ ui <- function(request) {
     tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "painel.css")),
 
     div(class = "topo",
-        img(src = "logo.png", height = 46, alt = "LabCidades"),
-        img(src = "labcidades.png", class = "logo-lab", alt = "LabCidades")),
+        img(src = "labcidades_marca.png", class = "marca-lab", alt = "LabCidades - Laboratório de Projetos")),
 
     div(class = "container-painel",
       div(id = "cartao_externo",
@@ -201,7 +202,7 @@ server <- function(input, output, session) {
                       overlaying = "y", side = "right", rangemode = "tozero", showgrid = FALSE, showline = TRUE))
     }
     p |>
-      layout(font = list(family = "Arial", color = "#000"),
+      layout(font = list(family = "Ufes Sans, Segoe UI, Arial", color = "#1d2321"),
              xaxis = list(tickformat = "%d-%m-%Y", tickangle = -33, showline = TRUE),
              legend = list(orientation = "h", x = 0.01, y = 1.1, bgcolor = "rgba(255,255,255,0)"),
              hovermode = "x unified", margin = list(t = 30), shapes = formas) |>
@@ -267,7 +268,7 @@ server <- function(input, output, session) {
     if (is.null(meta)) return(NULL)
     p(class = "rodape-painel",
       paste0("Atualizado em ", meta$gerado_em[1], ". Método: ", meta$metodologia[1], ". ",
-             "Fontes: Google Trends (www.google.com/trends); InfoDengue (Fiocruz e FGV EMAp); Ministério da Saúde, Sinan."))
+             "Fontes: Google Trends (www.google.com/trends); InfoDengue (Fiocruz e FGV EMAp); Ministério da Saúde, Sinan; Secretaria da Saúde do Espírito Santo (microdados de dengue)."))
   })
 }
 
