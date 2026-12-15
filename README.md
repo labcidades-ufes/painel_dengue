@@ -31,6 +31,7 @@ O app Shiny (pasta `painel/`) só lê o `.RData`; todo o cálculo fica nas etapa
 - Mínimo de 52 pares para o recorte completo e 30 por ano epidemiológico.
 - Ciclos epidêmicos: marcos A, B, C e D (subida a 10% e 50% do pico, pico e queda) sobre a curva suavizada, para casos e buscas, com o adiantamento das buscas em semanas.
 - Os níveis do Google não são comparáveis entre regimes (2011_2015, 2016_2021, 2022_atual); a coluna `regime_google` acompanha o painel.
+- O painel mostra três linhas: buscas, casos notificados (`casos`) e casos confirmados (`casos_confirmados`, da Sesa-ES via `base_dengue_casos`). Os confirmados só existem para anos já fechados e publicados pela Sesa; a associação e os ciclos usam os notificados.
 - A associação é descritiva e não mostra causa.
 
 ## Execução

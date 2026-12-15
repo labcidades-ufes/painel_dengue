@@ -63,6 +63,7 @@ obter_dados <- function() {
 
 COR_CASOS <- "#933931"
 COR_BUSCAS <- "#855eca"
+COR_CONFIRMADOS <- "#008a6e"
 
 tema_painel <- bs_theme(
   version = 5, bg = "#f4f6f9", fg = "#1d2321", primary = "#855eca",
@@ -150,6 +151,9 @@ server <- function(input, output, session) {
     d <- serie()
     validate(need(nrow(d) > 0, "Sem dados para este município e período."))
     casos <- if (isTRUE(input$suavizar)) suavizar(d$casos) else d$casos
+    conf_bruto <- if ("casos_confirmados" %in% names(d)) d$casos_confirmados else rep(NA_real_, nrow(d))
+    confirmados <- if (isTRUE(input$suavizar)) suavizar(conf_bruto) else conf_bruto
+    tem_conf <- any(!is.na(confirmados))
     buscas <- if (isTRUE(input$suavizar)) suavizar(d$buscas) else d$buscas
     x_b <- deslocar_buscas(d$data_inicio_se, input$deslocar)
     normalizado <- !identical(input$escala, "real")
@@ -167,24 +171,31 @@ server <- function(input, output, session) {
     if (normalizado) {
       y_casos <- normalizar_pico(casos)
       y_busca <- normalizar_pico(buscas)
+      y_conf <- normalizar_pico(confirmados)
     } else {
       y_casos <- casos
       y_busca <- buscas
+      y_conf <- confirmados
     }
     p <- plot_ly() |>
       add_trace(x = d$data_inicio_se, y = y_casos, customdata = casos, type = "scatter", mode = "lines",
-                name = "Casos", line = list(color = COR_CASOS, width = 2),
-                hovertemplate = "%{x|%d/%m/%Y}<br>Casos: %{customdata:.0f}<extra></extra>") |>
+                name = "Casos notificados", line = list(color = COR_CASOS, width = 2),
+                hovertemplate = "%{x|%d/%m/%Y}<br>Notificados: %{customdata:.0f}<extra></extra>") |>
       add_trace(x = x_b, y = y_busca, customdata = buscas, type = "scatter", mode = "lines",
                 name = "Buscas", yaxis = if (normalizado) "y" else "y2",
                 line = list(color = COR_BUSCAS, width = 2),
                 hovertemplate = "%{x|%d/%m/%Y}<br>Buscas: %{customdata:.1f}<extra></extra>")
+    if (tem_conf) {
+      p <- add_trace(p, x = d$data_inicio_se, y = y_conf, customdata = confirmados, type = "scatter", mode = "lines",
+                     name = "Casos confirmados", line = list(color = COR_CONFIRMADOS, width = 2, dash = "dot"),
+                     hovertemplate = "%{x|%d/%m/%Y}<br>Confirmados: %{customdata:.0f}<extra></extra>")
+    }
     if (normalizado) {
       p <- layout(p, yaxis = list(title = "% do pico no período", rangemode = "tozero", range = c(0, 105),
                          showgrid = FALSE, showline = TRUE, zeroline = FALSE))
     } else {
       p <- layout(p,
-        yaxis = list(title = list(text = "Casos por semana", font = list(color = COR_CASOS)), rangemode = "tozero",
+        yaxis = list(title = list(text = "Casos por semana"), rangemode = "tozero",
                     showgrid = FALSE, showline = TRUE, zeroline = FALSE),
         yaxis2 = list(title = list(text = "Buscas (índice semanal)", font = list(color = COR_BUSCAS)),
                       overlaying = "y", side = "right", rangemode = "tozero", showgrid = FALSE, showline = TRUE))
@@ -215,7 +226,7 @@ server <- function(input, output, session) {
     kpi <- function(valor, rotulo) div(class = "kpi", tags$b(valor), tags$span(rotulo))
     layout_columns(
       col_widths = c(4, 4, 4),
-      kpi(formatar_inteiro(total), "casos no período"),
+      kpi(formatar_inteiro(total), "casos notificados no período"),
       kpi(if (is.null(m)) "sem estimativa" else paste(m$defasagem, "semanas"),
           "melhor defasagem (positiva: buscas antecedem os casos)"),
       kpi(if (is.null(m)) "—" else formatar_decimal(m$rho, 2), "correlação de Spearman na melhor defasagem")
@@ -240,7 +251,9 @@ server <- function(input, output, session) {
       tagList(
         tags$p("O painel compara, por semana epidemiológica (domingo a sábado), os casos de dengue no Espírito Santo, ",
                "no estado e por município, com o interesse de busca pelo tema no Google (Google Trends)."),
-        tags$p("Os casos vêm do InfoDengue e do SINAN. As buscas são um índice relativo de interesse, não uma contagem de pessoas, ",
+        tags$p("Casos notificados (suspeitos) vêm do InfoDengue e do SINAN; casos confirmados, dos microdados da Secretaria da Saúde do ES, ",
+               "publicados depois que cada ano fecha (o ano corrente ainda não tem confirmados). ",
+               "As buscas são um índice relativo de interesse, não uma contagem de pessoas, ",
                "e o Google mudou a forma de medir em 2016 e 2022."),
         tags$p("A associação entre buscas e casos é descritiva e não mostra causa. Em \"% do pico\", cada curva é dividida pelo próprio ",
                "máximo no período, para comparar o momento e o formato das ondas, não o tamanho."),

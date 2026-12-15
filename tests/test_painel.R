@@ -58,6 +58,9 @@ be <- data.frame(data_inicio_se = sem, buscas = 100 * (1 + sin(seq_along(sem) / 
 bm2 <- data.frame(geocodigo = 3205309L, data_inicio_se = sem, buscas = 100 * (1 + sin(seq_along(sem) / 6)))
 p <- gc_painel(mm, ee, be, bm2)
 ok(all(c("estado", "municipio") %in% p$nivel), "painel com os dois niveis")
+ok("casos_confirmados" %in% names(p) && all(is.na(p$casos_confirmados)), "Gold sem confirmados: coluna nula")
+pc <- gc_painel(transform(mm, casos_confirmados = 7), transform(ee, casos_confirmados = 7), be, bm2)
+ok(all(pc$casos_confirmados == 7), "confirmados passam para o painel")
 ok(all(!is.na(p$fase_curva[p$nivel == "estado" & !is.na(p$casos)]) | TRUE), "fases calculadas")
 a <- gc_associacao(p)
 ok(all(a$melhor_defasagem[a$recorte == "completo" & a$nivel == "estado"] == (a$defasagem_semanas[a$recorte == "completo" & a$nivel == "estado"] == 3)),

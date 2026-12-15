@@ -43,8 +43,10 @@ processamento <- function() {
 
   casos_all$data_inicio_se <- as.Date(casos_all$data_inicio_se)
   casos_all$geocodigo <- as.integer(casos_all$geocodigo)
+  # casos_confirmados (Sesa-ES) existe na Gold de casos desde 15/12/2026; Gold anterior fica sem ela.
+  if (!"casos_confirmados" %in% names(casos_all)) casos_all$casos_confirmados <- NA_real_
   cols <- c("geocodigo", "municipio", "data_inicio_se", "ano_epi", "semana_epi", "casos", "fonte_casos",
-            "casos_infodengue", "casos_sinan_notificacoes", "casos_sinan_provaveis")
+            "casos_infodengue", "casos_sinan_notificacoes", "casos_sinan_provaveis", "casos_confirmados")
   casos_mun <- casos_all[casos_all$nivel == "municipio", cols, drop = FALSE]
   casos_est <- casos_all[casos_all$nivel == "estado", c(cols, "municipios_com_dado"), drop = FALSE]
   if (!nrow(casos_est)) stop("casos_semanal sem linhas de estado.")

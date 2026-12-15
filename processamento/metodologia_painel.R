@@ -146,6 +146,8 @@ gc_defasagens <- function(buscas, casos, defasagens = GC_DEFASAGENS, min_pares =
 # Painel semanal (estado + municipios) com buscas, casos e fase.
 gc_painel <- function(casos_mun, casos_est, buscas_est, buscas_mun) {
   casos_mun$municipios_com_dado <- NA_integer_
+  if (!"casos_confirmados" %in% names(casos_mun)) casos_mun$casos_confirmados <- NA_real_
+  if (!"casos_confirmados" %in% names(casos_est)) casos_est$casos_confirmados <- NA_real_
   base <- rbind(cbind(nivel = "estado", casos_est), cbind(nivel = "municipio", casos_mun))
   b_est <- cbind(geocodigo = GC_ESTADO_GEOCODIGO, buscas_est)
   b <- rbind(b_est[, c("geocodigo", "data_inicio_se", "buscas")], buscas_mun[, c("geocodigo", "data_inicio_se", "buscas")])
@@ -161,7 +163,7 @@ gc_painel <- function(casos_mun, casos_est, buscas_est, buscas_mun) {
   rownames(base) <- NULL
   base[, c("nivel", "geocodigo", "municipio", "data_inicio_se", "ano_epi", "semana_epi",
            "buscas", "casos", "fonte_casos", "casos_infodengue", "casos_sinan_notificacoes",
-           "casos_sinan_provaveis", "municipios_com_dado", "fase_curva", "metodologia")]
+           "casos_sinan_provaveis", "casos_confirmados", "municipios_com_dado", "fase_curva", "metodologia")]
 }
 
 # Associacao por serie, no periodo completo e por ano epidemiologico.
