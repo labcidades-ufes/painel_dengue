@@ -1,69 +1,101 @@
-/* Identidade LabCidades (dez/2026): roxo #5f489d, verde-agua #32bcae, cinza #6d6e71, fonte Ufes Sans. */
+/* Painel dengue no padrao visual do COMPETE (tema V3.7) com a identidade LabCidades:
+   barra roxa com filete turquesa, corpo claro, cartoes brancos, filtros legiveis. */
 @font-face { font-family: "Ufes Sans"; src: url("fonts/UfesSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Ufes Sans"; src: url("fonts/UfesSans-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Ufes Sans"; src: url("fonts/UfesSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
-body { background: #f4f6f9; font-family: "Ufes Sans", "Segoe UI", Helvetica, Arial, sans-serif; }
 
-/* Barra superior com os logos */
-.topo { background: #fff; display: flex; align-items: center; gap: 16px; padding: 8px 24px;
-  border-bottom: 1px solid #dee2e6; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-.topo .marca-lab { height: 46px; width: auto; }
+:root {
+  --lc-roxo: #5f489d; --lc-roxo-escuro: #42316c; --lc-turquesa: #32bcae; --lc-turquesa-escuro: #17847e;
+  --lc-fundo: #f5f6fa; --lc-papel: #ffffff; --lc-texto: #252938; --lc-muted: #5c6372; --lc-borda: #e1dfe8;
+  --lc-sombra: 0 2px 7px rgba(37, 41, 56, .07);
+}
 
-.container-painel { max-width: 1320px; margin: 12px auto 24px; padding: 0 12px; }
+body { background: var(--lc-fundo); color: var(--lc-texto); font-size: 14px;
+  font-family: "Ufes Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
 
-/* Cartao externo roxo */
-#cartao_externo { background: linear-gradient(180deg, #7b65b5 0%, #5f489d 55%); color: #fff;
-  border-radius: 25px; box-shadow: 0 10px 22px rgba(0,0,0,.2); padding-bottom: 12px; }
-.cabecalho { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 26px 10px; }
-.cabecalho h6 { margin: 0 0 4px; font-weight: 400; font-size: .95rem; }
-.cabecalho h3 { margin: 0; font-size: 1.6rem; }
-.btn-info-painel { font-size: 24px; color: #fff !important; line-height: 1; }
-.btn-info-painel:hover { color: #e7e2f2 !important; }
+/* Barra superior: marca, subtitulo e produto */
+.topo { background: var(--lc-roxo); border-bottom: 3px solid var(--lc-turquesa); color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px; min-height: 69px; }
+.topo .identidade { min-width: 0; }
+.topo .marca-lab { display: block; width: auto; height: auto; max-width: 240px; max-height: 48px; object-fit: contain; }
+.topo .subtitulo { color: #d6f5f1; font-size: 10px; letter-spacing: .09em; font-weight: 600; margin-top: 5px; }
+.topo .produto { font-size: 15px; font-weight: 700; letter-spacing: .12em; border-left: 2px solid var(--lc-turquesa); padding-left: 14px; }
 
-/* Cartao interno com a borda em relevo */
-#borda_interna { background: #5f489d; margin: 0 12px; padding: 10px;
-  border-style: none groove groove ridge; border-width: 3px; border-color: #8c78c4;
-  border-radius: 10px 10px 25px 25px; }
+.container-painel { max-width: 1320px; margin: 12px auto 24px; padding: 0 10px; }
 
-/* Pilulas lilas dos controles */
-.linha-controles { display: flex; flex-wrap: wrap; gap: 10px; margin: 5px 5px 8px; }
-.pilula { background: #e7e2f2; color: #3a2b66; border-radius: 20px; padding: 8px 18px 2px;
-  flex: 1 1 260px; min-width: 240px; box-shadow: 0 2px 5px rgba(0,0,0,.15); }
+/* Bloco do painel: cabecalho roxo com filete turquesa e corpo claro */
+#cartao_externo { background: var(--lc-fundo); border: 1px solid var(--lc-borda); border-radius: 14px;
+  box-shadow: var(--lc-sombra); overflow: hidden; }
+.cabecalho { background: var(--lc-roxo); color: #fff; border-bottom: 3px solid var(--lc-turquesa);
+  display: flex; justify-content: space-between; align-items: center; padding: 10px 16px 9px; }
+.cabecalho h6 { color: #f0edf8; font-size: 12px; font-weight: 400; margin: 3px 0 4px; }
+.cabecalho h3 { color: #fff; font-size: clamp(19px, 2vw, 25px); font-weight: 700; margin: 0 0 5px; }
+.btn-info-painel { font-size: 22px; color: #fff !important; line-height: 1; }
+.btn-info-painel:hover { color: var(--lc-turquesa) !important; }
+
+#borda_interna { background: var(--lc-fundo); padding: 10px 10px 4px; }
+
+/* Filtros em caixas brancas */
+.linha-controles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.pilula { background: #fff; color: var(--lc-roxo-escuro); border: 1px solid var(--lc-borda); border-radius: 10px;
+  padding: 8px 12px 2px; flex: 1 1 260px; min-width: 240px; min-height: 55px; }
 .pilula.larga { flex: 3 1 420px; }
 .pilula .shiny-input-container { margin: 0 0 6px; width: 100% !important; }
-.pilula .control-label, .pilula label.control-label { font-size: 12px; font-weight: 600; color: #4a3780; margin-bottom: 2px; }
-.pilula .form-select, .pilula .form-control { border-radius: 14px; border-color: #c3b8df; }
-.pilula .radio-inline, .pilula .form-check { font-size: 13px; }
-.pilula .form-check-input:checked { background-color: #5f489d; border-color: #5f489d; }
+.pilula label, .pilula .control-label { color: var(--lc-roxo-escuro); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+.pilula .form-select, .pilula .form-control, .pilula .selectize-input { border: 1px solid #cbc6d9; border-radius: 7px;
+  color: var(--lc-texto); background: #fff; min-height: 36px; box-shadow: none; }
+.pilula .form-select:focus, .pilula .form-control:focus, .pilula .selectize-input.focus {
+  border-color: var(--lc-turquesa-escuro); box-shadow: 0 0 0 2px rgba(23, 132, 126, .18); }
+.pilula .selectize-dropdown .active { background: #e4f5f3; color: var(--lc-texto); }
+.pilula .radio-inline, .pilula .form-check, .pilula .checkbox { font-size: 13px; color: var(--lc-texto); }
+.pilula .form-check-input:checked { background-color: var(--lc-roxo); border-color: var(--lc-roxo); }
 .pilula .form-group { margin-bottom: 4px; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--lc-turquesa-escuro); outline-offset: 2px; }
 
-/* Barras deslizantes em roxo */
-.irs--shiny .irs-bar { background: #5f489d; border-top: 1px solid #5f489d; border-bottom: 1px solid #5f489d; }
-.irs--shiny .irs-line { background: #fff; border: 1px solid #c3b8df; }
-.irs--shiny .irs-handle { background: #5f489d; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
-.irs--shiny .irs-from, .irs--shiny .irs-to, .irs--shiny .irs-single { background: #5f489d; }
-.irs--shiny .irs-from:before, .irs--shiny .irs-to:before, .irs--shiny .irs-single:before { border-top-color: #5f489d; }
-.irs--shiny .irs-min, .irs--shiny .irs-max { background: transparent; color: #4a3780; }
+/* Barras deslizantes */
+.irs--shiny .irs-bar, .irs--shiny .irs-single, .irs--shiny .irs-from, .irs--shiny .irs-to { background: var(--lc-roxo); border-color: var(--lc-roxo); }
+.irs--shiny .irs-from:before, .irs--shiny .irs-to:before, .irs--shiny .irs-single:before { border-top-color: var(--lc-roxo); }
+.irs--shiny .irs-handle { border-color: var(--lc-roxo); }
+.irs--shiny .irs-min, .irs--shiny .irs-max { background: transparent; color: var(--lc-muted); }
 
-/* Cartoes brancos arredondados */
-.cartao-branco { background: #fff; color: #1d2321; border-radius: 25px; padding: 10px 14px;
-  margin: 8px 5px 10px; box-shadow: 0 6px 14px rgba(0,0,0,.22); }
-.kpi { border-top: 4px solid #32bcae; background: #fff; color: #1d2321; border-radius: 25px; padding: 10px 18px;
-  box-shadow: 0 6px 14px rgba(0,0,0,.22); }
-.kpi b { display: block; font-size: 22px; color: #5f489d; }
-.kpi span { color: #6d6e71; font-size: 12px; }
-#indicadores { margin: 8px 5px 0; }
+/* Indicadores */
+#indicadores { margin: 0 0 8px; }
+.kpi { background: #fff; color: var(--lc-roxo); text-align: left; border: 1px solid var(--lc-borda); border-radius: 10px;
+  padding: 14px; box-shadow: var(--lc-sombra); }
+.kpi b { display: block; font-size: clamp(19px, 2.25vw, 30px); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.kpi b::after { content: ''; display: block; width: 36px; height: 3px; border-radius: 2px; background: var(--lc-turquesa); margin-top: 8px; }
+.kpi span { display: block; color: var(--lc-muted); font-size: 12px; font-weight: 600; margin-top: 6px; }
+
+/* Cartoes de conteudo */
+.cartao-branco { background: #fff; color: var(--lc-texto); border: 1px solid var(--lc-borda); border-radius: 12px;
+  box-shadow: var(--lc-sombra); padding: 10px; margin: 0 0 8px; }
 
 /* Abas */
-.nav-tabs { border-bottom: 1px solid #dee2e6; }
-.nav-tabs .nav-link { color: #5f489d; border-radius: 12px 12px 0 0; font-weight: 600; }
-.nav-tabs .nav-link.active { color: #4a3780; border-color: #dee2e6 #dee2e6 #fff; box-shadow: inset 0 -3px 0 #32bcae; }
+.nav-tabs { border-color: var(--lc-borda); flex-wrap: wrap; }
+.nav-tabs .nav-link { color: var(--lc-roxo-escuro); font-weight: 500; padding: .55rem .75rem; }
+.nav-tabs .nav-link.active { color: var(--lc-roxo-escuro); background: #fff; border-color: var(--lc-borda) var(--lc-borda) #fff;
+  box-shadow: inset 0 3px 0 var(--lc-turquesa-escuro); font-weight: 700; }
 .tab-content { padding: 8px 4px 2px; }
-.cartao-branco table thead th { color: #4a3780; border-bottom: 2px solid #8c78c4; }
+
+/* Tabelas e notas */
+.cartao-branco table { font-size: 13px; }
+.cartao-branco table thead th { background-color: #f0edf8; color: var(--lc-roxo-escuro); border-bottom: 2px solid #d5cce8; padding: 8px 7px; }
+.cartao-branco table tbody td { padding: 5px 7px; border-color: #ecebf1; }
+.nota-painel { color: var(--lc-texto); background: #f0edf8; border-left: 3px solid var(--lc-roxo); border-radius: 6px;
+  padding: 9px 12px; margin: 8px 4px 4px; font-size: 12px; }
 
 /* Parceria */
 .parceria { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-.parceria img { height: 90px; width: auto; }
+.parceria strong { color: var(--lc-roxo-escuro); }
+.parceria img { max-width: 100%; height: auto; max-height: 80px; object-fit: contain; }
 
-/* Rodape sobre o roxo */
-.rodape-painel { color: #ece8f5; font-size: 12px; padding: 8px 26px 0; margin: 0; }
+/* Rodape */
+.rodape-painel { color: var(--lc-muted); font-size: 12px; padding: 6px 16px 12px; margin: 0; }
+
+@media (max-width: 767.98px) {
+  .topo { min-height: 58px; padding: 8px 6px; gap: 8px; }
+  .topo .marca-lab { max-width: 145px; max-height: 40px; }
+  .topo .subtitulo { font-size: 9px; }
+  .topo .produto { font-size: 11px; padding-left: 8px; }
+  .container-painel { padding: 0 2px; }
+}

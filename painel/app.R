@@ -86,16 +86,22 @@ ui <- function(request) {
   page_fluid(
     theme = tema_painel,
     title = "Dengue e buscas no Google — Espírito Santo",
-    tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "painel.css")),
+    tags$head(tags$link(rel = "stylesheet", type = "text/css",
+                        # versao no endereco: o navegador nao reaproveita um CSS antigo do cache
+                        href = paste0("painel.css?v=", as.integer(file.mtime("www/painel.css")))),
+              tags$link(rel = "icon", type = "image/svg+xml", href = "simbolo_verde.svg")),
 
     div(class = "topo",
-        img(src = "labcidades_marca.png", class = "marca-lab", alt = "LabCidades - Laboratório de Projetos")),
+        div(class = "identidade",
+            img(src = "labcidades_marca_branca.png", class = "marca-lab", alt = "LabCidades - Laboratório de Projetos"),
+            div(class = "subtitulo", "ESCRITÓRIOS DE DADOS MUNICIPAIS · UFES")),
+        div(class = "produto", "DENGUE")),
 
     div(class = "container-painel",
       div(id = "cartao_externo",
         div(class = "cabecalho",
-          div(tags$h6("Labcidades / Escritórios de Dados Municipais"),
-              tags$h3(tags$strong("Painel de Monitoramento: Dengue e Buscas no Google"))),
+          div(tags$h6("LabCidades / Escritórios de Dados Municipais"),
+              tags$h3("Painel de Monitoramento: Dengue e Buscas no Google")),
           actionLink("info", NULL, icon = icon("circle-question"), class = "btn-info-painel")),
 
         div(id = "borda_interna",
@@ -124,7 +130,7 @@ ui <- function(request) {
               tabPanel("Ciclos epidêmicos",
                        h5("Ciclos epidêmicos do município", style = "margin-top:10px"),
                        tableOutput("ciclos"),
-                       p(class = "text-muted", style = "font-size:12px",
+                       p(class = "nota-painel",
                          "Adiantamento do pico: semanas entre o pico de buscas e o de casos. Valor positivo, as buscas vieram antes; ",
                          "negativo, vieram depois. Não há regra de que as buscas antecedam os casos em todo ciclo.")))),
 
@@ -214,7 +220,7 @@ server <- function(input, output, session) {
     if (!nrow(d)) return(NULL)
     lim <- range(d$data_inicio_se)
     if (!nrow(lacunas(d$data_inicio_se, d$casos, lim)) && !nrow(lacunas(d$data_inicio_se, d$buscas, lim))) return(NULL)
-    p(class = "text-muted", style = "font-size:12px",
+    p(class = "nota-painel",
       "Em \"% do pico\", cada curva é dividida pelo próprio máximo no período: compara o formato e o momento das ondas, não o tamanho. Passe o mouse para ver os valores reais. ",
       "Faixas lilás: semanas sem buscas (nas buscas municipais, inclui semanas em que o Google não listou nenhum município). Faixas cinzas: semanas sem casos. A Gold de casos deixa a queda de mais de 90% que dura semanas ",
       "e volta como ausente, em vez de mostrar zero, e nada é interpolado nas buscas nem nos casos.")
